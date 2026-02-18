@@ -1,6 +1,6 @@
 import Vapor
 
-struct LandmarkDTO: Content {
+struct LandmarkResponse: Content {
     var id: UUID?
     var name: String
     var location: String

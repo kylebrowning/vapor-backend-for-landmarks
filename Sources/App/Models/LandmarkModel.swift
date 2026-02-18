@@ -47,7 +47,7 @@ final class LandmarkModel: Model, @unchecked Sendable {
 }
 
 extension LandmarkModel {
-    func toDTO() -> LandmarkDTO {
-        LandmarkDTO(from: self)
+    func toResponse() -> LandmarkResponse {
+        LandmarkResponse(from: self)
     }
 }

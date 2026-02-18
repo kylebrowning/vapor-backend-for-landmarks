@@ -1,6 +1,6 @@
 import Vapor
 
-struct CreateLandmarkDTO: Content, Validatable {
+struct CreateLandmarkRequest: Content, Validatable {
     var name: String
     var location: String
     var description: String

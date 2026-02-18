@@ -16,44 +16,44 @@ struct LandmarkController: RouteCollection {
     }
 
     @Sendable
-    func index(req: Request) async throws -> [LandmarkDTO] {
+    func index(req: Request) async throws -> [LandmarkResponse] {
         let landmarks = try await LandmarkModel.query(on: req.db).all()
-        return landmarks.map { $0.toDTO() }
+        return landmarks.map { $0.toResponse() }
     }
 
     @Sendable
-    func show(req: Request) async throws -> LandmarkDTO {
+    func show(req: Request) async throws -> LandmarkResponse {
         guard let landmark = try await LandmarkModel.find(req.parameters.get("id"), on: req.db) else {
             throw Abort(.notFound, reason: "Landmark not found")
         }
-        return landmark.toDTO()
+        return landmark.toResponse()
     }
 
     @Sendable
-    func create(req: Request) async throws -> LandmarkDTO {
-        try CreateLandmarkDTO.validate(content: req)
-        let dto = try req.content.decode(CreateLandmarkDTO.self)
-        let model = dto.toModel()
+    func create(req: Request) async throws -> LandmarkResponse {
+        try CreateLandmarkRequest.validate(content: req)
+        let input = try req.content.decode(CreateLandmarkRequest.self)
+        let model = input.toModel()
         try await model.save(on: req.db)
-        return model.toDTO()
+        return model.toResponse()
     }
 
     @Sendable
-    func update(req: Request) async throws -> LandmarkDTO {
+    func update(req: Request) async throws -> LandmarkResponse {
         guard let landmark = try await LandmarkModel.find(req.parameters.get("id"), on: req.db) else {
             throw Abort(.notFound, reason: "Landmark not found")
         }
 
-        let dto = try req.content.decode(CreateLandmarkDTO.self)
-        landmark.name = dto.name
-        landmark.location = dto.location
-        landmark.description = dto.description
-        landmark.imageName = dto.imageName
-        landmark.isFeatured = dto.isFeatured
-        landmark.category = LandmarkCategory(rawValue: dto.category) ?? landmark.category
+        let input = try req.content.decode(CreateLandmarkRequest.self)
+        landmark.name = input.name
+        landmark.location = input.location
+        landmark.description = input.description
+        landmark.imageName = input.imageName
+        landmark.isFeatured = input.isFeatured
+        landmark.category = LandmarkCategory(rawValue: input.category) ?? landmark.category
 
         try await landmark.save(on: req.db)
-        return landmark.toDTO()
+        return landmark.toResponse()
     }
 
     @Sendable
@@ -66,15 +66,15 @@ struct LandmarkController: RouteCollection {
     }
 
     @Sendable
-    func featured(req: Request) async throws -> [LandmarkDTO] {
+    func featured(req: Request) async throws -> [LandmarkResponse] {
         let landmarks = try await LandmarkModel.query(on: req.db)
             .filter(\.$isFeatured == true)
             .all()
-        return landmarks.map { $0.toDTO() }
+        return landmarks.map { $0.toResponse() }
     }
 
     @Sendable
-    func byCategory(req: Request) async throws -> [LandmarkDTO] {
+    func byCategory(req: Request) async throws -> [LandmarkResponse] {
         guard let categoryString = req.parameters.get("category"),
               let category = LandmarkCategory(rawValue: categoryString) else {
             throw Abort(.badRequest, reason: "Invalid category")
@@ -83,6 +83,6 @@ struct LandmarkController: RouteCollection {
         let landmarks = try await LandmarkModel.query(on: req.db)
             .filter(\.$category == category)
             .all()
-        return landmarks.map { $0.toDTO() }
+        return landmarks.map { $0.toResponse() }
     }
 }
